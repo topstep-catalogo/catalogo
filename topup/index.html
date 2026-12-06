@@ -86,6 +86,12 @@
   /* Agent */
   .agent-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
   .agent-box h3{margin:0 0 8px;font-size:18px}
+  .agent-box p.note{font-size:14px;color:var(--ink2);margin:14px 0 0}
+  .commission{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+  .commission th,.commission td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  .commission th{font-size:13px;color:var(--ink2);font-weight:700}
+  .commission td b{font-size:17px}
+  .commission tr:last-child td{border-bottom:none}
   .scripts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
   .script{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
   .script h4{margin:0 0 8px;font-size:15px}
@@ -238,28 +244,47 @@
 
   <!-- AGENT -->
   <section id="agent">
-    <h2>代理 / 朋友：怎么把客户给我</h2>
-    <p class="sub">你不用登录任何账号，也不用碰下单和售后。你只负责把人带过来，剩下的我来接。</p>
+    <h2>招推广代理，按成交拿佣金</h2>
+    <p class="sub">不用囤货、不用交代理费、不用预付。你负责把客户带过来，开通、收款、售后全由我们做，佣金按成交付。</p>
     <div class="agent-box">
-      <h3>三步转交</h3>
+      <h3>佣金标准（按成交付）</h3>
+      <table class="commission">
+        <thead>
+          <tr><th>档位</th><th>首单佣金</th><th>续费佣金</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Plus</td><td><b>¥18</b></td><td>¥9 / 月</td></tr>
+          <tr><td>Pro 100</td><td><b>¥30</b></td><td>¥15 / 月</td></tr>
+          <tr><td>Pro 200</td><td><b>¥60</b></td><td>¥30 / 月</td></tr>
+          <tr><td>Pro 500</td><td><b>¥80</b></td><td>¥40 / 月</td></tr>
+        </tbody>
+      </table>
+      <p class="note">客户续费你也有佣金，按月跟着走，客户续多久你拿多久。</p>
+
+      <h3 style="margin-top:22px">佣金怎么算你的</h3>
+      <p class="note" style="margin-top:6px">客户加微信时备注「代理+你的名字」，下单时再报你的名字，这单佣金就归你，不会漏记。每周一结算上周佣金，附对账单，笔笔可查。</p>
+
+      <h3 style="margin-top:22px">零售价全网统一</h3>
+      <p class="note" style="margin-top:6px">Plus ¥139/月、续费同价，Pro ¥699 起；可开发票 / 对公；Plus 掉订阅按天退款。价格只用本页四档，别改价、别私下承诺折扣。</p>
+
+      <h3 style="margin-top:22px">怎么加入</h3>
       <div class="steps" style="margin-top:12px">
-        <div class="step"><span class="n">1</span><h3>保存素材</h3><p>把本页两个二维码图片保存下来（上方有「保存二维码」按钮），文案用下面现成的，复制就能发。</p></div>
-        <div class="step"><span class="n">2</span><h3>发到你的渠道</h3><p>朋友圈、抖音、闲鱼、群聊都可以：价格图 + 文案 + 二维码一起发，价格只用本页四档，别改价。小红书不要直发价格和二维码（境外 AI 代充直卖会被下架），只发合规教程内容、引导私信咨询。</p></div>
-        <div class="step"><span class="n">3</span><h3>让客户备注你</h3><p>客户扫码加微信时，让他在通过备注或第一句话里写上<b>你的名字</b>（例如「小王介绍的」），这样这单算你的，不会漏记。</p></div>
+        <div class="step"><span class="n">1</span><h3>扫码加微信</h3><p>扫上方任一二维码加微信，备注「代理+你的名字+城市」（例如「代理+小王+上海」）。</p></div>
+        <div class="step"><span class="n">2</span><h3>登记领素材包</h3><p>登记后发你素材包：海报、文案、话术都现成，复制就能发，不用自己做图写文案。</p></div>
+        <div class="step"><span class="n">3</span><h3>发到你的渠道</h3><p>朋友圈、小红书、抖音、闲鱼、群聊都可以。客户扫码时提醒他备注「代理+你的名字」，佣金才算得准。</p></div>
       </div>
-      <p style="font-size:14px;color:var(--ink2);margin:16px 0 0">代理拿货价和结算方式还没最终定死：先加微信聊，第一单按实扣跑通确认后再定，后面所有单子按定好的规矩走。</p>
 
       <div class="scripts">
         <div class="script">
           <h4>朋友圈 / 动态文案（复制即发）</h4>
           <p id="scriptMoments">ChatGPT 代充，不用海外信用卡，充到自己账号上：
 Plus ¥139/月｜Pro 100 ¥699｜Pro 200 ¥1499｜Pro 500 ¥3799
-续费同价，可开发票。扫码加微信咨询，备注你的名字。</p>
+续费同价，可开发票。扫码加微信咨询，备注「代理+你的名字」。</p>
           <button class="btn btn-ghost btn-small copy-script" data-target="scriptMoments">复制这条文案</button>
         </div>
         <div class="script">
           <h4>私聊 / 群聊文案（复制即发）</h4>
-          <p id="scriptChat">有人需要充 ChatGPT 吗？我这边可以代充：Plus 139 一个月，Pro 699 起，没有海外卡也能开，充自己账号上。要的话扫这个码加微信，备注是我介绍的就行。</p>
+          <p id="scriptChat">有人需要充 ChatGPT 吗？我这边可以代充：Plus 139 一个月，Pro 699 起，没有海外卡也能开，充自己账号上。要的话扫这个码加微信，备注「代理+你的名字」就行。</p>
           <button class="btn btn-ghost btn-small copy-script" data-target="scriptChat">复制这条文案</button>
         </div>
       </div>
@@ -298,8 +323,7 @@ Plus ¥139/月｜Pro 100 ¥699｜Pro 200 ¥1499｜Pro 500 ¥3799
 
   <footer>
     欧安 @AI充值 · ChatGPT Plus / Pro 代充<br />
-    价格：Plus ¥139 · Pro 100 ¥699 · Pro 200 ¥1499 · Pro 500 ¥3799（续费同价）<br />
-    指南：<a href="guide-cn/">代充全指南</a> · <a href="guide-no-foreign-card/">没有外币卡怎么开 Plus</a> · <a href="anti-scam/">代充靠谱吗？选代充看 5 点</a> · <a href="plus-renew/">Plus 续费同价</a> · <a href="plus-drop/">掉订阅、续费失败怎么办</a> · <a href="payment-failed/">支付失败怎么办</a> · <a href="pro-cheap/">Pro 怎么便宜开</a> · <a href="pro-price/">Pro 三档怎么选</a> · <a href="guide-en/">Full Guide (EN)</a> · <a href="cheap-plus-guide/">Cheap Plus Without a Foreign Card</a>
+    价格：Plus ¥139 · Pro 100 ¥699 · Pro 200 ¥1499 · Pro 500 ¥3799（续费同价）
   </footer>
 </main>
 
