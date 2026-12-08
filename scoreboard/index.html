@@ -72,8 +72,45 @@ h2{font-size:17px;margin:0 0 10px}
 </div>
 
 <div class="card">
+<h2>阶段目标进度</h2>
+<div id="goalProg"></div>
+<p class="params">第一阶段目标：每天加微 30 人；终极目标 100 人/天。进度按累计加微与最近一日加微显示，数据来自每日 19:30 报数。</p>
+</div>
+
+<div class="card">
 <h2>各渠道（累计）</h2>
 <div id="channels"></div>
+</div>
+
+<div class="card">
+<h2>利润测算参考（估算，转化率 33% 待实测）</h2>
+<div class="grid">
+<div class="cell"><div class="v">¥34</div><div class="k">纯 Plus 一个加微 3 个月价值</div></div>
+<div class="cell"><div class="v">¥95</div><div class="k">混合订单一个加微 3 个月价值</div></div>
+<div class="cell"><div class="v">¥12,600/月</div><div class="k">30 加微/天稳态利润（纯 Plus，CAC¥20）</div></div>
+<div class="cell"><div class="v">¥67,300/月</div><div class="k">30 加微/天稳态利润（混合，CAC¥20）</div></div>
+<div class="cell"><div class="v">¥42,000/月</div><div class="k">100 加微/天稳态利润（纯 Plus）</div></div>
+<div class="cell"><div class="v">¥224,400/月</div><div class="k">100 加微/天稳态利润（混合）</div></div>
+<div class="cell"><div class="v">¥6.7</div><div class="k">代理 CPS 等效 CAC（首单口径）</div></div>
+<div class="cell"><div class="v">¥13.3</div><div class="k">代理 CPS 等效 CAC（3 个月口径）</div></div>
+</div>
+<p class="params">测算口径：自营毛利 Plus ¥34/月、混合约 ¥95/单/月（Pro 毛利估算待首单校准）；放大线 CAC≤¥20 每 3 天预算翻一倍，放大前须实测真实 CAC、转化率与第二个月续费率。</p>
+</div>
+
+<div class="card">
+<h2>代理红包阶梯（月月可拿）</h2>
+<div class="lines">
+<div class="line g"><b>满 20 单 · ¥40</b>另享免费代搭站</div>
+<div class="line g"><b>满 50 单 · ¥100</b>当月新单佣金的 10%</div>
+<div class="line g"><b>满 100 单 · ¥200</b>强代理档</div>
+<div class="line g"><b>满 200 单 · ¥400</b>头部代理档</div>
+</div>
+<p class="params">佣金：Plus 首单 ¥20 / 续费 ¥10 每月；Pro ¥35/¥20、¥65/¥30、¥90/¥40；转介绍 ¥5/单；每周一结算无门槛。</p>
+</div>
+
+<div class="card">
+<h2>下一步动作</h2>
+<div id="nextActions"></div>
 </div>
 
 <div class="card">
@@ -133,9 +170,12 @@ function render(d){
       +'<div class="cell"><div class="v">'+(cac===null?'未测出':money(cac))+'</div><div class="k">获客成本</div></div>'
       +'<div class="cell"><div class="v">'+money(value)+'</div><div class="k">加微价值</div></div>'
       +'<div class="cell"><div class="v">'+(c.adds>0?Math.round(c.orders/c.adds*100)+'%':'—')+'</div><div class="k">渠道转化率</div></div>'
-      +'</div><div class="ch-note">'+c.note+'</div></div>';
+      +'</div><div class="ch-note"><b>打法：</b>'+(c.play||'')+'<br><b>预算与停投线：</b>'+(c.budget||'')+'<br>'+c.note+'</div></div>';
   });
   document.getElementById('channels').innerHTML=html;
+  var pct=Math.min(100,Math.round((h?(h.addsQiwei+h.addsGewei):0)/d.targetPerDay*100));
+  document.getElementById('goalProg').innerHTML='<div class="grid"><div class="cell"><div class="v">'+totalAdds+'</div><div class="k">累计加微（人）</div></div><div class="cell"><div class="v">'+(h?(h.addsQiwei+h.addsGewei):0)+'</div><div class="k">最近一日加微</div></div><div class="cell"><div class="v">'+d.targetPerDay+'</div><div class="k">第一阶段日目标</div></div><div class="cell"><div class="v">'+pct+'%</div><div class="k">日目标完成度</div></div></div><div style="height:10px;background:var(--graybg);border-radius:6px;margin-top:10px"><div style="height:10px;width:'+pct+'%;background:var(--green);border-radius:6px"></div></div>';
+  document.getElementById('nextActions').innerHTML=(d.nextActions||[]).map(function(a){return '<p class="params" style="margin:4px 0">• '+a+'</p>'}).join('')||'<p class="params">暂无</p>';
   trial();
 }
 function trial(){
@@ -151,7 +191,8 @@ function trial(){
   document.getElementById('tOut').innerHTML='获客成本：<b>'+(cac===null?'未测出（加微为 0）':money(cac))+'</b> · 加微价值：<b>'+money(value)+'</b>（'+(ci.measured?'实测':'估算')+'）· '+convTxt+' · 判定：<span class="verdict '+v.cls+'">'+v.t+'</span>';
 }
 ['tSpend','tAdds','tOrders','tRenew'].forEach(function(id){document.getElementById(id).addEventListener('input',trial)});
-fetch('data.json?v=20261208').then(function(r){return r.json()}).then(render).catch(function(){document.getElementById('channels').innerHTML='<p class="params">数据加载失败，请刷新页面。</p>'});
+var FALLBACK={"channels":[{"adds":0,"budget":"¥50 起投测 CAC，累计 ¥100 加微仍 0 停线","exposure":null,"name":"公众号加热","note":"教程交付+服务型私信引导，文章不放微信号；发布后先确认进可助推列表再加热","orders":0,"play":"避坑教程文加热（阅读目标），私信数字选择承接，用户问购买再给企微码","renewals":0,"spend":0,"status":"待发布后加热测试"},{"adds":0,"budget":"完播≥25% 加热 ¥100，¥300 加人<10 停选题","exposure":null,"name":"视频号加热","note":"口播问句式引导，不用福利话术；自动回复加热前配好","orders":0,"play":"避坑短视频自然跑 2 小时，完播达标再加热，私信承接同公众号","renewals":0,"spend":0,"status":"待发布"},{"adds":0,"budget":"按成交付费，等效 CAC 首单口径 ¥6.7/加微","exposure":null,"name":"代理CPS","note":"激励锁死两层：一级佣金+转介绍 ¥5；红包=当月新单佣金 10%（20单¥40/50单¥100/100单¥200/200单¥400）","orders":0,"play":"招大学生/宝妈/上班族/已购客户，一人一码+每周素材包+三天任务，强代理倾斜","renewals":0,"spend":0,"status":"首批 30 人招募中"},{"adds":0,"budget":"人力投入，19:00 回数判定","exposure":null,"name":"团队发帖","note":"无链接按未发计；12月9日 19:05 冲刺判定","orders":0,"play":"闲鱼×2 只上 Plus ¥139、小红书×2 合规教程、朋友圈/群×1、视频号抖音×1","renewals":0,"spend":0,"status":"冲刺判定中"},{"adds":0,"budget":"零投放，收录以周计","exposure":null,"name":"海外内容","note":"Medium 已上线；Substack 等登录邮件、Quora 等用户三选一","orders":0,"play":"英文指南+问答页吃搜索长尾，落地页承接加微","renewals":0,"spend":0,"status":"在线铺垫"},{"adds":0,"budget":"¥150/天×7 天，CPC 连续 3 天>¥4 停","exposure":null,"name":"Google Ads","note":"开户付款为用户本人步骤，测试包已备好待命","orders":0,"play":"中文关键词小额测 CAC，达标再放大","renewals":0,"spend":0,"status":"待开户"}],"convSwitch":null,"history":[{"addsGewei":0,"addsQiwei":0,"date":"2026-12-08","note":"累计加微0，转化率未测出"}],"nextActions":["12月9日 10:00 卡台 USDT 充值 $300 跑首单（地址当天重核）","12月9日 14:00 域名 ouanplus.com（+.cc/.vip）与服务器结账","NordVPN 两年版 Basic $80.73（12月9日截止，买完关自动续费）","公众号+视频号发布后按定版加热测 CAC（自动回复先配好）","代理首批 30 人招募：发朋友圈+转话术给陈王与团队","加热开投前配渠道独立活码（归因 P0）"],"params":{"estConv":0.333,"margin":34,"measuredMinAdds":10,"months":3},"targetPerDay":30,"totals":{"addsGewei":0,"addsQiwei":0},"updated":"2026-12-08"};
+fetch('data.json?v=20261208b').then(function(r){return r.json()}).then(render).catch(function(){render(FALLBACK)});
 </script>
 </body>
 </html>
