@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代充获客记分板｜欧安AI充值</title>
+<meta name="description" content="按渠道记录曝光、加微、下单、续费与花费，自动计算获客成本与加微价值。">
+<style>
+:root{--green:#0f7a4d;--green2:#0b5c3a;--bg:#f6f8f5;--card:#fff;--line:#e2eae4;--text:#1c2b22;--muted:#5c6f63;--amber:#b7791f;--amberbg:#fdf3e0;--red:#b3261e;--redbg:#fdecea;--greenbg:#e6f4ec;--graybg:#eef1ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.big{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.big .box{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.big .num{font-size:30px;font-weight:900;color:var(--green2)}
+.big .lab{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+.lines{display:flex;gap:8px;flex-wrap:wrap}
+.line{flex:1;min-width:150px;border-radius:10px;padding:10px;font-size:14px}
+.line b{display:block;font-size:16px}
+.g{background:var(--greenbg);color:var(--green2)}
+.a{background:var(--amberbg);color:var(--amber)}
+.r{background:var(--redbg);color:var(--red)}
+.params{font-size:14px;color:var(--muted)}
+.params b{color:var(--text)}
+.ch{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ch-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ch-name{font-weight:900;font-size:16px}
+.ch-status{font-size:12px;color:var(--muted)}
+.verdict{font-weight:900;font-size:13px;border-radius:999px;padding:3px 10px}
+.v-go{background:var(--greenbg);color:var(--green2)}
+.v-test{background:var(--amberbg);color:var(--amber)}
+.v-stop{background:var(--redbg);color:var(--red)}
+.v-wait{background:var(--graybg);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cell{background:var(--graybg);border-radius:8px;padding:8px;text-align:center}
+.cell .v{font-weight:900;font-size:16px}
+.cell .k{font-size:11px;color:var(--muted)}
+.ch-note{font-size:12px;color:var(--muted);margin-top:8px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{font-size:13px;color:var(--muted);display:block}
+.calc input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-top:4px}
+.calc-out{grid-column:1/-1;background:var(--graybg);border-radius:10px;padding:12px;font-size:15px}
+.foot{font-size:12px;color:var(--muted);margin:14px 0 30px}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;background:var(--amberbg);color:var(--amber);font-weight:700}
+.tag.meas{background:var(--greenbg);color:var(--green2)}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>代充获客记分板</h1>
+<p class="sub">数据日期：<span id="updated">—</span> · 每天 19:30 报数后更新 · 无回数的渠道留空，不估算填充</p>
+
+<div class="big">
+<div class="box"><div class="num" id="totalAdds">0</div><div class="lab">累计加微（人）</div></div>
+<div class="box"><div class="num" id="todayAdds">—</div><div class="lab">最近一日加微（企微+个微）</div></div>
+<div class="box"><div class="num" id="convShow">未测出</div><div class="lab">加微→下单转化率</div></div>
+</div>
+
+<div class="card">
+<h2>判定线</h2>
+<div class="lines">
+<div class="line g"><b>≤ ¥10</b>可放大</div>
+<div class="line a"><b>¥10 – ¥20</b>只测试，不放大</div>
+<div class="line r"><b>&gt; ¥20</b>停投</div>
+</div>
+<p class="params" id="paramsLine"></p>
+</div>
+
+<div class="card">
+<h2>各渠道（累计）</h2>
+<div id="channels"></div>
+</div>
+
+<div class="card">
+<h2>试算（不保存）</h2>
+<p class="params">填一组数字，立刻看获客成本和判定怎么变。试算不写入正式数据。</p>
+<div class="calc">
+<label>花费（元）<input id="tSpend" type="number" inputmode="decimal" value="50"></label>
+<label>加微（人）<input id="tAdds" type="number" inputmode="numeric" value="3"></label>
+<label>下单（单）<input id="tOrders" type="number" inputmode="numeric" value="1"></label>
+<label>续费（单）<input id="tRenew" type="number" inputmode="numeric" value="0"></label>
+<div class="calc-out" id="tOut"></div>
+</div>
+</div>
+
+<p class="foot">口径：获客成本 = 花费 ÷ 加微；加微价值 = 转化率 × 留存月数 × 单单毛利。转化率分估算与实测：累计加微达到 10 人后按实测（下单 ÷ 加微）计算并标注切换日期，此前用估算值并明确标注。加微数只来自每日报数，本页不自动读取微信数据；只记录渠道汇总数，不存客户姓名、微信号或聊天内容。第一阶段目标：每天加 30 人。</p>
+</div>
+
+<script>
+var DATA=null;
+function fmt(n){if(n===null||n===undefined)return '—';return n}
+function money(n){if(n===null||n===undefined||!isFinite(n))return '—';return '¥'+(Math.round(n*100)/100)}
+function convInfo(d){
+  var adds=d.totals.addsQiwei+d.totals.addsGewei;
+  var orders=d.channels.reduce(function(s,c){return s+(c.orders||0)},0);
+  if(adds>=d.params.measuredMinAdds&&adds>0){return {rate:orders/adds,measured:true}}
+  return {rate:d.params.estConv,measured:false}
+}
+function verdict(cac,spend,adds){
+  if(cac===null){if(spend>=100&&adds===0)return {t:'停投预警',cls:'v-stop'};return {t:'待数据',cls:'v-wait'}}
+  if(cac<=10)return {t:'可放大',cls:'v-go'};
+  if(cac<=20)return {t:'只测试',cls:'v-test'};
+  return {t:'停投',cls:'v-stop'};
+}
+function render(d){
+  DATA=d;
+  document.getElementById('updated').textContent=d.updated;
+  var totalAdds=d.totals.addsQiwei+d.totals.addsGewei;
+  document.getElementById('totalAdds').textContent=totalAdds;
+  var h=d.history&&d.history.length?d.history[d.history.length-1]:null;
+  document.getElementById('todayAdds').textContent=h?(h.addsQiwei+h.addsGewei):'—';
+  var ci=convInfo(d);
+  var value=ci.rate*d.params.months*d.params.margin;
+  document.getElementById('convShow').innerHTML=totalAdds===0?'未测出':(Math.round(ci.rate*1000)/10)+'% '+(ci.measured?'<span class="tag meas">实测</span>':'<span class="tag">估算</span>');
+  document.getElementById('paramsLine').innerHTML='加微价值 = 转化率 × 留存 '+d.params.months+' 个月 × 毛利 ¥'+d.params.margin+'/单 = <b>'+money(value)+'</b> '+(ci.measured?'<span class="tag meas">实测转化率</span>':'<span class="tag">估算转化率 '+Math.round(ci.rate*100)+'%</span>')+(d.convSwitch?' · 实测切换于 '+d.convSwitch:'');
+  var html='';
+  d.channels.forEach(function(c){
+    var cac=c.adds>0?c.spend/c.adds:null;
+    var v=verdict(cac,c.spend,c.adds);
+    html+='<div class="ch"><div class="ch-head"><span class="ch-name">'+c.name+'</span><span class="verdict '+v.cls+'">'+v.t+'</span></div>'
+      +'<div class="ch-status">'+c.status+'</div>'
+      +'<div class="grid">'
+      +'<div class="cell"><div class="v">'+fmt(c.exposure)+'</div><div class="k">曝光</div></div>'
+      +'<div class="cell"><div class="v">'+c.adds+'</div><div class="k">加微</div></div>'
+      +'<div class="cell"><div class="v">'+c.orders+'</div><div class="k">下单</div></div>'
+      +'<div class="cell"><div class="v">'+c.renewals+'</div><div class="k">续费</div></div>'
+      +'<div class="cell"><div class="v">'+money(c.spend)+'</div><div class="k">花费</div></div>'
+      +'<div class="cell"><div class="v">'+(cac===null?'未测出':money(cac))+'</div><div class="k">获客成本</div></div>'
+      +'<div class="cell"><div class="v">'+money(value)+'</div><div class="k">加微价值</div></div>'
+      +'<div class="cell"><div class="v">'+(c.adds>0?Math.round(c.orders/c.adds*100)+'%':'—')+'</div><div class="k">渠道转化率</div></div>'
+      +'</div><div class="ch-note">'+c.note+'</div></div>';
+  });
+  document.getElementById('channels').innerHTML=html;
+  trial();
+}
+function trial(){
+  if(!DATA)return;
+  var spend=parseFloat(document.getElementById('tSpend').value)||0;
+  var adds=parseFloat(document.getElementById('tAdds').value)||0;
+  var orders=parseFloat(document.getElementById('tOrders').value)||0;
+  var ci=convInfo(DATA);
+  var value=ci.rate*DATA.params.months*DATA.params.margin;
+  var cac=adds>0?spend/adds:null;
+  var v=verdict(cac,spend,adds);
+  var convTxt=adds>0?('试算转化率 '+Math.round(orders/adds*100)+'%'):'转化率未测出';
+  document.getElementById('tOut').innerHTML='获客成本：<b>'+(cac===null?'未测出（加微为 0）':money(cac))+'</b> · 加微价值：<b>'+money(value)+'</b>（'+(ci.measured?'实测':'估算')+'）· '+convTxt+' · 判定：<span class="verdict '+v.cls+'">'+v.t+'</span>';
+}
+['tSpend','tAdds','tOrders','tRenew'].forEach(function(id){document.getElementById(id).addEventListener('input',trial)});
+fetch('data.json?v=20261208').then(function(r){return r.json()}).then(render).catch(function(){document.getElementById('channels').innerHTML='<p class="params">数据加载失败，请刷新页面。</p>'});
+</script>
+</body>
+</html>
